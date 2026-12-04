@@ -4,6 +4,7 @@ import { AdminLayout, AdminTab } from "./components/admin/AdminLayout";
 import { AdminAnalyticsView } from "./components/admin/AdminAnalyticsView";
 import { AdminStoryListView } from "./components/admin/AdminStoryListView";
 import { AdminStoryDetailView } from "./components/admin/AdminStoryDetailView";
+import { AdminPDFUploadStudio } from "./components/admin/AdminPDFUploadStudio";
 import { AdminLoginPage } from "./components/auth/AdminLoginPage";
 import { authApi } from "./api";
 
@@ -22,6 +23,11 @@ export const AdminAppContent: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AdminTab>("dashboard");
   const [selectedStoryId, setSelectedStoryId] = useState<string>("");
   const [detailInitialTab, setDetailInitialTab] = useState<"chapters" | "pdf-upload" | "manual-upload">("chapters");
+  const openStory = (storyId: string) => {
+    setSelectedStoryId(storyId);
+    setDetailInitialTab("chapters");
+    setActiveTab("story-details");
+  };
 
   useEffect(() => {
     const unsub = authApi.subscribe((state) => {
@@ -31,14 +37,10 @@ export const AdminAppContent: React.FC = () => {
   }, []);
 
   const handleOpenUserWeb = (storyId?: string, chapterId?: string) => {
-    const baseUrl = getUserWebBaseUrl();
-    let targetUrl = baseUrl;
-    if (storyId && chapterId) {
-      targetUrl = `${baseUrl}?story=${storyId}&chapter=${chapterId}`;
-    } else if (storyId) {
-      targetUrl = `${baseUrl}?story=${storyId}`;
-    }
-    window.open(targetUrl, "_blank", "noopener,noreferrer");
+    const target = new URL(getUserWebBaseUrl());
+    if (storyId) target.searchParams.set("story", storyId);
+    if (storyId && chapterId) target.searchParams.set("chapter", chapterId);
+    window.open(target.toString(), "_blank", "noopener,noreferrer");
   };
 
   if (!isAuthenticated) {
@@ -68,6 +70,7 @@ export const AdminAppContent: React.FC = () => {
 
       {activeTab === "stories" && (
         <AdminStoryListView
+          onImportNewStory={() => setActiveTab("upload")}
           onSelectStoryForUpload={(storyId) => {
             setSelectedStoryId(storyId);
             setDetailInitialTab("pdf-upload");
@@ -84,11 +87,15 @@ export const AdminAppContent: React.FC = () => {
         />
       )}
 
+      {activeTab === "upload" && <AdminPDFUploadStudio onSuccess={openStory} />}
+
       {activeTab === "story-details" && (
         <AdminStoryDetailView
+          key={selectedStoryId}
           storyId={selectedStoryId}
           initialTab={detailInitialTab}
           onBack={() => setActiveTab("stories")}
+          onOpenStory={openStory}
           onReadChapterOnWeb={(storyId, chapterId) => {
             handleOpenUserWeb(storyId, chapterId);
           }}
