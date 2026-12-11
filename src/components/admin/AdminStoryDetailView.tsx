@@ -10,6 +10,7 @@ import { useToast } from "../common/Toast";
 import { AdminPDFUploadStudio } from "./AdminPDFUploadStudio";
 import { AdminChapterUploadView } from "./AdminChapterUploadView";
 import { AdminStoryModal } from "./AdminStoryModal";
+import { AdminStoryCover } from "./AdminStoryCover";
 import { AdminReadingLockModal } from "./AdminReadingLockModal";
 import { hasReadingKey } from "../../services/readingProtection";
 
@@ -546,10 +547,9 @@ export const AdminStoryDetailView: React.FC<AdminStoryDetailViewProps> = ({
 
       {/* Story Summary Card */}
       <div className="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm flex flex-col sm:flex-row gap-5 items-start">
-        <img
-          src={story.coverImage}
-          alt={story.title}
-          className="w-20 h-28 object-cover rounded-xl shadow-sm bg-zinc-100 flex-shrink-0"
+        <AdminStoryCover
+          story={story}
+          className={`w-20 rounded-xl shadow-sm bg-zinc-100 flex-shrink-0 ${story.privateReading ? "aspect-[5/6] object-contain" : "h-28 object-cover"}`}
         />
         <div className="flex-1 min-w-0 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">

@@ -9,10 +9,11 @@ interface Props {
   story: Story;
   chapter?: Chapter;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved?: () => void;
+  unlockOnly?: boolean;
 }
 
-export function AdminReadingLockModal({ story, chapter, onClose, onSaved }: Props) {
+export function AdminReadingLockModal({ story, chapter, onClose, onSaved, unlockOnly = false }: Props) {
   const toast = useToast();
   const [current, setCurrent] = useState("");
   const [storyPassword, setStoryPassword] = useState("");
@@ -25,7 +26,7 @@ export function AdminReadingLockModal({ story, chapter, onClose, onSaved }: Prop
   const label = chapter ? "chương" : "truyện";
   const needsStoryPassword = !!chapter && !hasReadingKey(story.readingLock);
   const needsCurrentPassword = !hasReadingKey(lock);
-  const needsNewPassword = pending ? !!pending.next && !hasReadingKey(pending.next) : true;
+  const needsNewPassword = !unlockOnly && (pending ? !!pending.next && !hasReadingKey(pending.next) : true);
 
   const submit = async (operation: "save" | "remove" | "unlock") => {
     setError("");
@@ -54,10 +55,10 @@ export function AdminReadingLockModal({ story, chapter, onClose, onSaved }: Prop
       }
 
       toast.success(next ? `Đã lưu mật khẩu ${label}.` : `Đã gỡ mật khẩu ${label}.`);
-      onSaved();
+      onSaved?.();
       onClose();
     } catch (err) {
-      onSaved();
+      onSaved?.();
       setError(err instanceof Error ? err.message : "Không thể cập nhật mật khẩu.");
     } finally {
       setBusy(false);
@@ -72,7 +73,11 @@ export function AdminReadingLockModal({ story, chapter, onClose, onSaved }: Prop
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
       role="dialog" aria-modal="true" aria-labelledby="reading-lock-title">
       <form className="w-full max-w-md space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl"
-        onSubmit={(event) => { event.preventDefault(); void submit("save"); }}>
+        onSubmit={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          void submit(unlockOnly ? "unlock" : "save");
+        }}>
         <h2 id="reading-lock-title" className="flex items-center gap-2 text-base font-bold text-zinc-900">
           <LockKeyhole className="h-4 w-4" /> Mật khẩu {label}
         </h2>
@@ -107,14 +112,14 @@ export function AdminReadingLockModal({ story, chapter, onClose, onSaved }: Prop
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <div className="flex flex-wrap justify-end gap-2">
           <button type="button" disabled={busy} onClick={onClose} className={buttonClass}>Đóng</button>
-          {!pending && lock && (
+          {!unlockOnly && !pending && lock && (
             <>
               {needsCurrentPassword && <button type="button" disabled={busy} className={buttonClass} onClick={() => void submit("unlock")}>Mở khóa</button>}
               <button type="button" disabled={busy} className={buttonClass} onClick={() => void submit("remove")}>Gỡ mật khẩu</button>
             </>
           )}
           <button type="submit" disabled={busy} className={primaryClass}>
-            {pending ? "Tiếp tục" : "Lưu mật khẩu"}
+            {unlockOnly ? "Mở khóa" : pending ? "Tiếp tục" : "Lưu mật khẩu"}
           </button>
         </div>
       </form>

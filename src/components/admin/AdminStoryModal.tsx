@@ -5,6 +5,7 @@ import { CreateStoryDto } from "../../types/api";
 import { prepareStoryCover } from "../../utils/storyCover";
 import { storyApi } from "../../api";
 import { useToast } from "../common/Toast";
+import { AdminStoryCover } from "./AdminStoryCover";
 
 const COMMON_GENRES = [
   "Nguyên sang", "Ngôn tình", "Vô cp", "Cổ đại", "Hiện đại", "HE", "Tình cảm", 
@@ -151,7 +152,7 @@ export const AdminStoryModal: React.FC<AdminStoryModalProps> = ({
       editor: editor.trim(),
       editorBeta: editorBeta.trim(),
       coverCredit: coverCredit.trim(),
-      coverImage: coverImage.trim() || "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80",
+      coverImage: storyToEdit?.privateReading ? undefined : coverImage.trim() || "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80",
       convertSource: convertSource.trim(),
       convertLink: convertLink.trim(),
       description: description.trim() || "Chưa có văn án.",
@@ -217,42 +218,48 @@ export const AdminStoryModal: React.FC<AdminStoryModalProps> = ({
               <label className="block text-xs font-semibold text-zinc-700">
                 Bìa truyện
               </label>
-              <div 
-                onClick={() => !loading && !preparingCover && fileInputRef.current?.click()}
-                className="group relative w-full h-56 rounded-xl border-2 border-dashed border-zinc-200 hover:border-zinc-400 bg-zinc-50 flex flex-col items-center justify-center cursor-pointer overflow-hidden transition-all shadow-sm"
-              >
-                {coverImage ? (
-                  <>
-                    <img
-                      src={coverImage}
-                      alt="Bìa truyện"
-                      className="w-full h-full object-cover group-hover:opacity-75 transition-opacity"
-                    />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white transition-opacity text-xs font-semibold gap-1">
-                      <Upload className="w-5 h-5" />
-                      <span>Đổi ảnh khác</span>
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-center p-3 space-y-1">
-                    <Image className="w-8 h-8 text-zinc-400 mx-auto" />
-                    <p className="text-xs font-semibold text-zinc-600">Bấm để tải ảnh lên</p>
-                    <p className="text-[10px] text-zinc-400">PNG, JPG, WEBP</p>
+              {storyToEdit?.privateReading ? (
+                <AdminStoryCover story={storyToEdit} className="w-full max-w-48 aspect-[5/6] rounded-xl bg-zinc-50 object-contain shadow-sm" />
+              ) : (
+                <>
+                  <div
+                    onClick={() => !loading && !preparingCover && fileInputRef.current?.click()}
+                    className="group relative w-full h-56 rounded-xl border-2 border-dashed border-zinc-200 hover:border-zinc-400 bg-zinc-50 flex flex-col items-center justify-center cursor-pointer overflow-hidden transition-all shadow-sm"
+                  >
+                    {coverImage ? (
+                      <>
+                        <img
+                          src={coverImage}
+                          alt="Bìa truyện"
+                          className="w-full h-full object-cover group-hover:opacity-75 transition-opacity"
+                        />
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white transition-opacity text-xs font-semibold gap-1">
+                          <Upload className="w-5 h-5" />
+                          <span>Đổi ảnh khác</span>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="text-center p-3 space-y-1">
+                        <Image className="w-8 h-8 text-zinc-400 mx-auto" />
+                        <p className="text-xs font-semibold text-zinc-600">Bấm để tải ảnh lên</p>
+                        <p className="text-[10px] text-zinc-400">PNG, JPG, WEBP</p>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                disabled={loading || preparingCover}
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.currentTarget.files?.[0];
-                  e.currentTarget.value = "";
-                  if (file) void handleCoverUpload(file);
-                }}
-              />
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    disabled={loading || preparingCover}
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.currentTarget.files?.[0];
+                      e.currentTarget.value = "";
+                      if (file) void handleCoverUpload(file);
+                    }}
+                  />
+                </>
+              )}
 
               <div>
                 <label className="block text-[11px] font-medium text-zinc-500 mb-0.5">

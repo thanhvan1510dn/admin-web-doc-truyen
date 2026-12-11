@@ -8,6 +8,7 @@ import { storyApi } from "../../api";
 import { formatNumber, getTotalChapters } from "../../utils/format";
 import { useToast } from "../common/Toast";
 import { AdminStoryModal } from "./AdminStoryModal";
+import { AdminStoryCover } from "./AdminStoryCover";
 
 interface AdminStoryListViewProps {
   onSelectStoryForUpload?: (storyId: string) => void;
@@ -217,10 +218,9 @@ export const AdminStoryListView: React.FC<AdminStoryListViewProps> = ({
                       {/* Story Info */}
                       <td className="py-3.5 px-4 sm:px-6">
                         <div className="flex items-center gap-3">
-                          <img
-                            src={story.coverImage}
-                            alt={story.title}
-                            className="w-10 h-14 object-cover rounded-lg shadow-sm flex-shrink-0 bg-zinc-100"
+                          <AdminStoryCover
+                            story={story}
+                            className={`w-10 rounded-lg shadow-sm flex-shrink-0 bg-zinc-100 ${story.privateReading ? "aspect-[5/6] object-contain" : "h-14 object-cover"}`}
                           />
                           <div className="min-w-0 max-w-xs sm:max-w-sm">
                             <div className="flex items-center gap-1.5">
