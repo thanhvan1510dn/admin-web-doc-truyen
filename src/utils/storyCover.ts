@@ -1,3 +1,5 @@
+export const DEFAULT_COVER_IMAGE = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80";
+
 export async function prepareStoryCover(file: File): Promise<string> {
   if (!file.type.startsWith("image/")) {
     throw new Error("Vui lòng chọn tệp hình ảnh");

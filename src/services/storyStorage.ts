@@ -5,6 +5,7 @@ import { MOCK_STORIES } from "../data/mockStories";
 import { db } from "./firebase";
 import { chapterContext, contentLockId, encryptChapterContent, sanitizeReadingLock } from "./readingProtection";
 import { readingGuardRef } from "./readingLockStore";
+import { DEFAULT_COVER_IMAGE } from "../utils/storyCover";
 import { 
   collection, 
   doc, 
@@ -23,7 +24,6 @@ import {
 const STORAGE_KEY = "web_doc_truyen_stories_clean_v5";
 const BACKUP_KEY = "web_doc_truyen_stories_backup";
 const BROADCAST_CHANNEL_NAME = "web_doc_truyen_sync_channel";
-const DEFAULT_COVER_IMAGE = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80";
 const MAX_COVER_LENGTH = 250_000;
 
 function toFirestoreData(data: any): any {

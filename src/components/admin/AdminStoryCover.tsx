@@ -5,6 +5,7 @@ import { LockKeyhole } from "lucide-react";
 import { db } from "../../services/firebase";
 import { chapterContext, decryptChapterContent, hasReadingKey } from "../../services/readingProtection";
 import type { Story } from "../../types/story";
+import { DEFAULT_COVER_IMAGE } from "../../utils/storyCover";
 import { AdminReadingLockModal } from "./AdminReadingLockModal";
 
 const DETAILS_ID = "_private_story_details_v1";
@@ -43,7 +44,9 @@ export function AdminStoryCover({ story, className }: { story: Story; className:
   if (!privateReading) return <img src={story.coverImage} alt={title} className={className} />;
 
   const result = canRead && loaded?.storyId === id && loaded?.lockId === readingLock?.id ? loaded : undefined;
-  if (result?.src) return <img src={result.src} alt={title} className={className} />;
+  const preview = story.coverImage === DEFAULT_COVER_IMAGE ? undefined : story.coverImage;
+  const src = result?.src || preview;
+  if (src) return <img src={src} alt={title} className={className} />;
 
   const placeholderClass = `${className} grid place-items-center border border-zinc-200 text-zinc-500`;
   if (canRead && !result) {
